@@ -77,7 +77,8 @@ jobs:
         with:
           repository: metanorma/mn-samples-${{ matrix.flavor }}
           path: samples
-          submodules: recursive
+          # swf has vendor/bundle gitlinks committed with no address; it needs no submodules.
+          submodules: ${{ matrix.flavor == 'swf' && 'false' || 'recursive' }}
       - run: ruby .github/content-check/run.rb ${{ matrix.flavor }} samples results
         timeout-minutes: 320 # the upload below still runs
       - uses: actions/upload-artifact@v4
