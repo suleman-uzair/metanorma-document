@@ -83,6 +83,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          overwrite: true
           name: content-${{ matrix.flavor }}
           path: |
             results/results.jsonl
@@ -102,5 +103,6 @@ jobs:
           head -c 900000 report/report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
+          overwrite: true
           name: content-report
           path: report
