@@ -1,0 +1,106 @@
+# Test only. Runs on a draft pull request inside the fork; never merge.
+name: content-check
+
+on:
+  pull_request:
+    types: [opened] # later pushes and reopening do not start another run
+
+env:
+  BEFORE_REF: 5640bae # engine before the content fixes of 11 Dec 2026 onwards
+  AFTER_REF: d2cd302  # engine with them
+  PERF_398: 137ba9dbd # metanorma-document#398, merged into the "after" engine
+  BUNDLE_PATH: ${{ github.workspace }}/vendor/bundle
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    if: github.repository != 'metanorma/metanorma-document' && github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      flavors: ${{ steps.list.outputs.flavors }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "flavors=$(jq -c '[.checked[].flavor]' .github/content-check/flavors.json)" >> "$GITHUB_OUTPUT"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - uses: actions/cache@v4
+        with:
+          path: vendor/bundle
+          key: content-check-${{ runner.os }}-${{ hashFiles('.github/content-check/*/Gemfile.lock') }}
+      - run: sudo apt-get update && sudo apt-get install -y graphviz && pipx install xml2rfc
+      - run: .github/content-check/setup.sh
+      - uses: actions/checkout@v4
+        with:
+          repository: metanorma/mn-samples-cc
+          path: samples
+      - uses: actions/checkout@v4
+        with:
+          repository: metanorma/mn-samples-un
+          path: samples-un
+      - uses: actions/checkout@v4
+        with:
+          repository: metanorma/mn-samples-iho
+          path: samples-iho
+      - name: Smoke test one document per gem set end to end
+        run: |
+          ruby .github/content-check/run.rb cc samples smoke-cc --smoke
+          ruby .github/content-check/run.rb un samples-un smoke-un --smoke
+          ruby .github/content-check/run.rb iho samples-iho smoke-iho --smoke
+
+  check:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        flavor: ${{ fromJson(needs.preflight.outputs.flavors) }}
+    steps:
+      - run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - uses: actions/cache@v4
+        with:
+          path: vendor/bundle
+          key: content-check-${{ runner.os }}-${{ hashFiles('.github/content-check/*/Gemfile.lock') }}
+      - run: sudo apt-get update && sudo apt-get install -y graphviz && pipx install xml2rfc
+      - run: .github/content-check/setup.sh
+      - uses: actions/checkout@v4
+        with:
+          repository: metanorma/mn-samples-${{ matrix.flavor }}
+          path: samples
+          submodules: recursive
+      - run: ruby .github/content-check/run.rb ${{ matrix.flavor }} samples results
+        timeout-minutes: 320 # the upload below still runs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: content-${{ matrix.flavor }}
+          path: |
+            results/results.jsonl
+            results/documents.json
+
+  report:
+    needs: [preflight, check]
+    if: always() && needs.preflight.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: all
+      - run: |
+          ruby .github/content-check/report.rb all report
+          head -c 900000 report/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: content-report
+          path: report

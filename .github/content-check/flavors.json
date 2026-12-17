@@ -1,0 +1,20 @@
+{
+  "checked": [
+    {"flavor":"bipm","base":"bipm"}, {"flavor":"cc","base":"cc"}, {"flavor":"gb","base":"gb"},
+    {"flavor":"iec","base":"iec"}, {"flavor":"ieee","base":"ieee"},     {"flavor":"iho","base":"iho"}, {"flavor":"iso","base":"iso"}, {"flavor":"itu","base":"itu"},
+    {"flavor":"m3aawg","base":"m3aawg"}, {"flavor":"ogc","base":"ogc"}, {"flavor":"plateau","base":"plateau"}, {"flavor":"plateau-cg3","base":"plateau"},
+    {"flavor":"ribose","base":"ribose"}, {"flavor":"un","base":"un"},
+    {"flavor":"cie","base":"iso","taste":"cie"}, {"flavor":"elf","base":"iso","taste":"elf"},
+    {"flavor":"enosema","base":"iso","taste":"enosema"}, {"flavor":"jcgm","base":"iso","taste":"jcgm"},
+    {"flavor":"oiml","base":"iso","taste":"oiml"}, {"flavor":"iala","base":"iho","taste":"iala"},
+    {"flavor":"wmo","base":"iho","taste":"wmo"}, {"flavor":"mbxif","base":"ribose","taste":"mbxif"},
+    {"flavor":"pdfa","base":"ribose","taste":"pdfa"}, {"flavor":"swf","base":"ribose","taste":"swf"}
+  ],
+  "not_checked": {
+    "ietf": "no presentation XML and no legacy HTML converter; 0 comparable in every earlier sweep",
+    "bsi": "private sample repository", "dsa": "private sample repository",
+    "evs": "private sample repository", "icc": "private sample repository",
+    "jis": "private sample repository", "nist": "private sample repository",
+    "csa": "excluded on purpose", "standoc": "excluded on purpose", "mpfa": "no processor mapping known for it"
+  }
+}
