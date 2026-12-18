@@ -7,8 +7,7 @@ on:
 
 env:
   BEFORE_REF: 5640bae # engine before the content fixes of 11 Dec 2026 onwards
-  AFTER_REF: d2cd302  # engine with them
-  PERF_398: 137ba9dbd # metanorma-document#398, merged into the "after" engine
+  AFTER_REF: 2c3f2344cd63b7c4c17c3a5f874328a3bd45c312  # main, with them
   BUNDLE_PATH: ${{ github.workspace }}/vendor/bundle
 
 permissions:

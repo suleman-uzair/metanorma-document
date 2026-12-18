@@ -10,6 +10,7 @@ rescue LoadError
   nil
 end
 load File.join(ENV.fetch("ENGINE"), "script/content_parity.rb")
+require_relative "keep_numbers" if ENV["KEEP_NUMBERS"]
 pres = File.read(xml)
 File.write(out, mode == "legacy" ? ContentParity.legacy_html(base, pres) : ContentParity.new_html(base, pres))
 if ENV["ENGINE_LIB"]

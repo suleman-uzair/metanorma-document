@@ -94,7 +94,7 @@ Dir.chdir(File.join(outdir, "work")) do
         else
           r["legacy"] = used
           preferred = preferred.partition { |b| b == used }.flatten # try it first next time
-          { "after" => [after, {}], "before" => [before, { "ENGINE_LIB" => File.join(BASELINE, "lib") }] }.each do |side, (html, env)|
+          { "after" => [after, {}], "kept" => [File.expand_path("#{i}.kept.html"), { "KEEP_NUMBERS" => "1" }], "before" => [before, { "ENGINE_LIB" => File.join(BASELINE, "lib") }] }.each do |side, (html, env)|
             ok, err = stage("new", [File.join(HERE, "render.rb"), "new", base, xml, html], dir: ENGINE, env: env)
             if ok
               ok, err = stage("new", [File.join(HERE, "compare.rb"), legacy, html])
@@ -115,7 +115,7 @@ Dir.chdir(File.join(outdir, "work")) do
       end
     end
     File.open(results, "a") { |f| f.puts(JSON.generate(r)) }
-    puts "#{i + 1}/#{docs.size} #{r['doc']}: #{r['status']} before=#{r.dig('before', 'blocks')&.size || '-'} after=#{r.dig('after', 'blocks')&.size || '-'}"
+    puts "#{i + 1}/#{docs.size} #{r['doc']}: #{r['status']} before=#{r.dig('before', 'blocks')&.size || '-'} after=#{r.dig('after', 'blocks')&.size || '-'} kept=#{r.dig('kept', 'blocks')&.size || '-'}"
     $stdout.flush
     FileUtils.rm_f(Dir["*.{xml,html}"]) unless ENV["KEEP_HTML"]
   end
