@@ -6,8 +6,8 @@ require "fileutils"
 dir, out = ARGV
 FileUtils.mkdir_p(out)
 config = JSON.parse(File.read(File.join(__dir__, "flavors.json")))
-table = ["| Flavor | Documents | Compared | Not compared | Lost before | Lost after | Fixed | Still lost | Newly lost |",
-         "|---|---|---|---|---|---|---|---|---|"]
+table = ["| Flavor | Documents | Compared | Not compared | Lost before | Lost after | Fixed | Still lost | Newly lost | Content lost (numbers kept, order ignored) |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
 skipped = []
 rows = [%w[flavor document kind status count tag text]]
 
@@ -16,7 +16,7 @@ config["checked"].each do |f|
   listed = Dir[File.join(dir, "**", "content-#{name}", "documents.json")]
   expected = f.fetch("shards", 1)
   if listed.size < expected
-    table << "| #{name} | #{listed.empty? ? 'NOT RUN' : "INCOMPLETE: #{listed.size} of #{expected} parts"} | | | | | | | |"
+    table << "| #{name} | #{listed.empty? ? 'NOT RUN' : "INCOMPLETE: #{listed.size} of #{expected} parts"} | | | | | | | | |"
     skipped << "- #{name}: #{expected - listed.size} of #{expected} parts did not report"
     next if listed.empty?
   end
@@ -55,10 +55,13 @@ config["checked"].each do |f|
       end
     end
   end
-  cells = compared.empty? ? Array.new(5, "-") : [totals["before"], totals["after"], totals["fixed"], totals["still lost"], totals["newly lost"]]
+  real = compared.sum { |r| r["kept"] ? r["kept"]["blocks"].sum { |x| x[2] } : 0 }
+  missed = compared.count { |r| !r["kept"] }
+  real = "#{real} (#{missed} not measured)" if missed.positive?
+  cells = compared.empty? ? Array.new(6, "-") : [totals["before"], totals["after"], totals["fixed"], totals["still lost"], totals["newly lost"], real]
   table << "| #{name} | #{docs.size} | #{compared.size} | #{docs.size - compared.size} | #{cells.join(' | ')} |"
 end
-config["not_checked"].each { |name, why| table << "| #{name} | NOT CHECKED: #{why} | | | | | | | |" }
+config["not_checked"].each { |name, why| table << "| #{name} | NOT CHECKED: #{why} | | | | | | | | |" }
 
 File.write(File.join(out, "lost-content.csv"), rows.map(&:to_csv).join)
 File.write(File.join(out, "report.md"), <<~MD)
@@ -66,6 +69,7 @@ File.write(File.join(out, "report.md"), <<~MD)
 
   Before: engine `#{ENV['BEFORE_REF']}`. After: engine `#{ENV['AFTER_REF']}`. Same gems, documents and legacy output on both sides.
   The after side also carries metanorma-document#398 and lutaml#1668. metanorma#1751 (collection rendering) is not tested here.
+  A block whose text is all present in a different order is not counted as lost. The last column is the content loss: the other columns also count blocks that only got a new number.
   A document that is not compared has **not** passed. Compared means both sides rendered. Counts are text blocks, one per occurrence; lost counts are a lower bound, as a short block repeated inside a longer one counts as present; `lost-content.csv` also lists lost link texts.
   Its `kinds` rows are hints only: they count class names, and the two engines name some differently (footnote bodies show as lost although their text is there).
 

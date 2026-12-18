@@ -115,7 +115,7 @@ Dir.chdir(File.join(outdir, "work")) do
       end
     end
     File.open(results, "a") { |f| f.puts(JSON.generate(r)) }
-    puts "#{i + 1}/#{docs.size} #{r['doc']}: #{r['status']} before=#{r.dig('before', 'blocks')&.size || '-'} after=#{r.dig('after', 'blocks')&.size || '-'} kept=#{r.dig('kept', 'blocks')&.size || '-'}"
+    puts "#{i + 1}/#{docs.size} #{r['doc']}: #{r['status']} before=#{r.dig('before', 'blocks')&.size || '-'} after=#{r.dig('after', 'blocks')&.size || '-'} content-lost=#{r.dig('kept', 'blocks')&.size || '-'} reordered=#{r.dig('kept', 'reordered')&.size || '-'}"
     $stdout.flush
     FileUtils.rm_f(Dir["*.{xml,html}"]) unless ENV["KEEP_HTML"]
   end
