@@ -7,7 +7,7 @@ on:
 
 env:
   BEFORE_REF: 5640bae # engine before the content fixes of 11 Dec 2026 onwards
-  AFTER_REF: 2c3f2344cd63b7c4c17c3a5f874328a3bd45c312  # main, with them
+  AFTER_REF: 8447301a7510cb6e3b717c486b0c7575a3e474d6  # main; fixes.txt adds the open fixes
   BUNDLE_PATH: ${{ github.workspace }}/vendor/bundle
 
 permissions:

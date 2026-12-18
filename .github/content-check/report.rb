@@ -61,6 +61,10 @@ config["checked"].each do |f|
   cells = compared.empty? ? Array.new(6, "-") : [totals["before"], totals["after"], totals["fixed"], totals["still lost"], totals["newly lost"], real]
   table << "| #{name} | #{docs.size} | #{compared.size} | #{docs.size - compared.size} | #{cells.join(' | ')} |"
 end
+merged = File.readlines(File.join(__dir__, "fixes.txt")).grep_v(/\A\s*(#|\z)/).map do |line|
+  repo, base, *prs = line.split
+  "- #{repo} `#{base == '-' ? ENV['AFTER_REF'] : base}` + #{prs.map { |p| n, sha = p.split('='); "##{n} `#{sha[0, 8]}`" }.join(', ')}"
+end
 config["not_checked"].each { |name, why| table << "| #{name} | NOT CHECKED: #{why} | | | | | | | | |" }
 
 File.write(File.join(out, "lost-content.csv"), rows.map(&:to_csv).join)
@@ -74,6 +78,10 @@ File.write(File.join(out, "report.md"), <<~MD)
   Its `kinds` rows are hints only: they count class names, and the two engines name some differently (footnote bodies show as lost although their text is there).
 
   #{table.join("\n")}
+
+  ## Merged into the after side
+
+  #{merged.join("\n")}
 
   ## Not compared
 
