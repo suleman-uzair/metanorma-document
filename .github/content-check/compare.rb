@@ -35,6 +35,13 @@ end
 legacy = ContentParity.content_body(File.read(ARGV[0]))
 fresh = ContentParity.content_body(File.read(ARGV[1]))
 new_flat = ContentParity.normalize(ContentParity.inline_text_without_popups(fresh))
+# The legacy converter prints an index title twice in a row, so only one copy
+# counts. A heading that the new page drops is still reported.
+legacy.css("h1, h2, h3, h4, h5, h6").each do |heading|
+  prev = heading.previous_element
+  same = prev && prev.name == heading.name && ContentParity.normalize(prev.text) == ContentParity.normalize(heading.text)
+  heading.remove if same
+end
 blocks = ContentParity.text_blocks(legacy)
 reordered = []
 missing = blocks.group_by { |b| ContentParity.normalize(b["text"]) }.filter_map do |needle, same|
