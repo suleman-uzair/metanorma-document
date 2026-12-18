@@ -13,8 +13,10 @@ done)
 # The pinned flavor gems predate the newer XML library floor; only the floor changes, not the code.
 sed -i.bak 's/"moxml", "~> 0\.6\.55"/"moxml", "~> 0.6"/' engine/*.gemspec
 # metanorma#1786 (R6) is not released, so the new bundle takes its branch.
+# The oiml flavor moved from metanorma-taste into metanorma-oiml main, not yet released.
 sed -i.bak -e 's|^gem "metanorma", .*|gem "metanorma", github: "metanorma/metanorma", branch: "fix/references-sourcecode"|' \
-  -e 's|^gem "metanorma-iso", .*|gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"|' engine/Gemfile
+  -e 's|^gem "metanorma-iso", .*|gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"|' \
+  -e 's|^gem "metanorma-oiml", .*|gem "metanorma-oiml", github: "metanorma/metanorma-oiml", branch: "main"|' engine/Gemfile
 for bundle in new legacy30 legacy25; do
   BUNDLE_GEMFILE="$PWD/.github/content-check/$bundle/Gemfile" bundle install --jobs 4 --retry 3
 done

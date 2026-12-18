@@ -9,6 +9,10 @@ require "metanorma"
 require "fileutils"
 
 adoc, type, out = ARGV
+# The gem's entry file does not register the oiml flavor.
+require "metanorma/oiml/document" if type == "oiml"
+# Appended, so the stand-in loads only when metanorma-iso has no such file.
+$LOAD_PATH.push(File.join(__dir__, "shim")) if type == "cie"
 Dir.chdir(File.dirname(adoc)) do
   before = Dir["*.presentation.xml"].to_h { |f| [f, File.mtime(f)] }
   Metanorma::Compile.new.compile(File.basename(adoc), type: type.to_sym, extension_keys: [:presentation],
