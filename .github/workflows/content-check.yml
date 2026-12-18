@@ -3,7 +3,7 @@ name: content-check
 
 on:
   pull_request:
-    types: [opened] # later pushes and reopening do not start another run
+    types: [opened, synchronize] # a push to the pull request runs it again
 
 env:
   BEFORE_REF: 5640bae # engine before the content fixes of 11 Dec 2026 onwards

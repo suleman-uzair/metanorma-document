@@ -4,7 +4,7 @@ eval_gemfile File.expand_path("../../../engine/Gemfile", __dir__)
 gem "metanorma-un", github: "metanorma/metanorma-un", branch: "main"
 gem "metanorma-ietf", github: "metanorma/metanorma-ietf", branch: "main"
 # Later commits call i18n_labels, which the "before" engine does not have.
-gem "metanorma-iho", github: "metanorma/metanorma-iho", ref: "06d2dc74fb1d2bd199b9a70830bee864fcf4eed0"
+gem "metanorma-iho", github: "metanorma/metanorma-iho", ref: "bfa62f8524dd8d352ff19a46a14817fe3934f1e5"
 gem "metanorma-gb", github: "metanorma/metanorma-gb", branch: "main"
 gem "metanorma-ieee", github: "metanorma/metanorma-ieee", branch: "main"
 gem "metanorma-bipm", github: "metanorma/metanorma-bipm", branch: "main"
