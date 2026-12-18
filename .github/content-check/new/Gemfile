@@ -1,0 +1,15 @@
+# Flavor gems for compiling and for the new engine. The engine is ./engine.
+source "https://rubygems.org"
+eval_gemfile File.expand_path("../../../engine/Gemfile", __dir__)
+gem "metanorma-un", github: "metanorma/metanorma-un", branch: "main"
+gem "metanorma-ietf", path: "../../../fixes/metanorma-ietf"
+# Later commits call i18n_labels, which the "before" engine does not have.
+gem "metanorma-iho", github: "metanorma/metanorma-iho", ref: "bfa62f8524dd8d352ff19a46a14817fe3934f1e5"
+gem "metanorma-gb", github: "metanorma/metanorma-gb", branch: "main"
+gem "metanorma-bipm", path: "../../../fixes/metanorma-bipm"
+gem "metanorma-ribose", github: "metanorma/metanorma-ribose", branch: "main"
+# cie left metanorma-taste for its own gem.
+gem "metanorma-cie", "0.1.0"
+# Not a flavor: here only to carry its open fix.
+gem "metanorma-plugin-lutaml", path: "../../../fixes/metanorma-plugin-lutaml"
+gem "sassc-embedded"
